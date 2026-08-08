@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/trash_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- The actual 70x70 visual circle, centered inside the invisible window -->
+    <FrameLayout
+        android:id="@+id/trash_container"
+        android:layout_width="70dp"
+        android:layout_height="70dp"
+        android:layout_gravity="center">
+
+        <View
+            android:id="@+id/trash_background"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_trash_circle" />
+
+        <ImageView
+            android:id="@+id/trash_icon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_close_cross" />
+    </FrameLayout>
+</FrameLayout>

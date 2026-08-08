@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="60dp"
+    android:layout_height="60dp">
+
+    <!-- ADDED ID so Kotlin can hide this when black -->
+    <View
+        android:id="@+id/bubble_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_amber_circle"
+        android:elevation="8dp" />
+
+    <!-- ADDED ID so Kotlin can hide this when black -->
+    <ImageView
+        android:id="@+id/bubble_icon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center"
+        android:src="@android:drawable/ic_secure"
+        android:tint="#000000" />
+</FrameLayout>
