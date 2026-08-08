@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../providers/peep_state.dart';
 import '../../domain/app_item.dart';
 
@@ -38,7 +40,8 @@ class _AppSelectorScreenState extends State<AppSelectorScreen> {
 
     setState(() {
       _filteredApps = allApps.where((app) {
-        final matchesSearch = query.isEmpty || app.name.toLowerCase().contains(query);
+        final matchesSearch =
+            query.isEmpty || app.name.toLowerCase().contains(query);
         final isSelected = _selectedPackages.contains(app.packageName);
 
         bool matchesFilter = true;
@@ -68,189 +71,280 @@ class _AppSelectorScreenState extends State<AppSelectorScreen> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<PeepState>();
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F9FA),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Show on selected apps',
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 20),
-        ),
+        title: const Text('Show on selected apps'),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Choose apps where you want to use privacy display. When these apps are used, privacy display will be auto enabled.',
-              style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppBreakpoints.maxContentWidth,
             ),
-            const SizedBox(height: 20),
-
-            // Search Bar
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (_) => _applyFilters(),
-                style: const TextStyle(color: Colors.black87),
-                decoration: const InputDecoration(
-                  hintText: 'Search Here',
-                  hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
-                  prefixIcon: Icon(Icons.search, color: Colors.grey, size: 24),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Header & Functional Filter Menu
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('All Apps', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 18)),
-                PopupMenuButton<AppFilter>(
-                  initialValue: _currentFilter,
-                  onSelected: (AppFilter filter) {
-                    setState(() {
-                      _currentFilter = filter;
-                    });
-                    _applyFilters();
-                  },
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  color: Colors.white,
-                  elevation: 4,
-                  itemBuilder: (BuildContext context) => <PopupMenuEntry<AppFilter>>[
-                    const PopupMenuItem<AppFilter>(
-                      value: AppFilter.all,
-                      child: Row(
-                        children: [
-                          Icon(Icons.apps, size: 18, color: Colors.black87),
-                          SizedBox(width: 8),
-                          Text('All Apps', style: TextStyle(color: Colors.black87)),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuItem<AppFilter>(
-                      value: AppFilter.selectedOnly,
-                      child: Row(
-                        children: [
-                          Icon(Icons.check_circle_outline, size: 18, color: Colors.amber),
-                          SizedBox(width: 8),
-                          Text('Selected Only', style: TextStyle(color: Colors.black87)),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuItem<AppFilter>(
-                      value: AppFilter.unselectedOnly,
-                      child: Row(
-                        children: [
-                          Icon(Icons.radio_button_unchecked, size: 18, color: Colors.grey),
-                          SizedBox(width: 8),
-                          Text('Unselected Only', style: TextStyle(color: Colors.black87)),
-                        ],
-                      ),
-                    ),
-                  ],
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: _currentFilter != AppFilter.all ? Colors.amber.withOpacity(0.2) : Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(20),
-                      border: _currentFilter != AppFilter.all ? Border.all(color: Colors.amber) : null,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.filter_list,
-                          size: 16,
-                          color: _currentFilter != AppFilter.all ? Colors.amber.shade900 : Colors.black87,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _currentFilter == AppFilter.selectedOnly
-                              ? 'Selected'
-                              : _currentFilter == AppFilter.unselectedOnly
-                              ? 'Unselected'
-                              : 'Filter',
-                          style: TextStyle(
-                            color: _currentFilter != AppFilter.all ? Colors.amber.shade900 : Colors.black87,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Choose apps where you want the privacy display. When these '
+                    'apps are opened, the filter turns on automatically.',
+                    style: context.text.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.lg),
+
+                  // Search field
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (_) => _applyFilters(),
+                    textInputAction: TextInputAction.search,
+                    decoration: const InputDecoration(
+                      hintText: 'Search apps',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+
+                  // Header + filter
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _filterHeading,
+                        style: context.text.titleMedium,
+                      ),
+                      _FilterMenu(
+                        current: _currentFilter,
+                        onSelected: (filter) {
+                          setState(() => _currentFilter = filter);
+                          _applyFilters();
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  Expanded(
+                    child: _buildList(context, state),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
+          ),
+        ),
+      ),
+    );
+  }
 
-            // App List
-            Expanded(
-              child: !state.isAppsLoaded
-                  ? const Center(child: CircularProgressIndicator(color: Colors.amber))
-                  : _filteredApps.isEmpty
-                  ? const Center(child: Text('No apps found', style: TextStyle(color: Colors.grey)))
-                  : ListView.builder(
-                physics: const BouncingScrollPhysics(),
-                itemCount: _filteredApps.length,
-                itemBuilder: (context, index) {
-                  final app = _filteredApps[index];
-                  final isSelected = _selectedPackages.contains(app.packageName);
+  String get _filterHeading {
+    switch (_currentFilter) {
+      case AppFilter.selectedOnly:
+        return 'Selected apps';
+      case AppFilter.unselectedOnly:
+        return 'Unselected apps';
+      case AppFilter.all:
+        return 'All apps';
+    }
+  }
 
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-                          clipBehavior: Clip.antiAlias,
-                          child: Image.memory(app.icon, fit: BoxFit.cover),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Text(
-                            app.name,
-                            style: const TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.w600),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Switch.adaptive(
-                          value: isSelected,
-                          activeColor: Colors.amber,
-                          onChanged: (bool value) => _toggleAppSelection(app.packageName, value),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+  Widget _buildList(BuildContext context, PeepState state) {
+    final colors = context.colors;
+
+    if (!state.isAppsLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_filteredApps.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off_rounded,
+                size: 40, color: colors.onSurfaceVariant),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'No apps match your search.',
+              style: context.text.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
               ),
             ),
           ],
         ),
+      );
+    }
+
+    return ListView.separated(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      itemCount: _filteredApps.length,
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (context, index) {
+        final app = _filteredApps[index];
+        final isSelected = _selectedPackages.contains(app.packageName);
+        return _AppRow(
+          app: app,
+          selected: isSelected,
+          onChanged: (value) => _toggleAppSelection(app.packageName, value),
+        );
+      },
+    );
+  }
+}
+
+class _AppRow extends StatelessWidget {
+  const _AppRow({
+    required this.app,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final AppItem app;
+  final bool selected;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final semantics = context.semantics;
+
+    return Material(
+      color: colors.surface,
+      borderRadius: AppRadius.lgAll,
+      child: InkWell(
+        borderRadius: AppRadius.lgAll,
+        onTap: () => onChanged(!selected),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.lgAll,
+            border: Border.all(
+              color: selected ? colors.primary : semantics.border,
+              width: selected ? 1.4 : 1,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs + 2,
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: AppRadius.smAll,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Image.memory(app.icon, fit: BoxFit.cover),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    app.name,
+                    style: context.text.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Switch.adaptive(
+                  value: selected,
+                  onChanged: onChanged,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterMenu extends StatelessWidget {
+  const _FilterMenu({required this.current, required this.onSelected});
+
+  final AppFilter current;
+  final ValueChanged<AppFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final semantics = context.semantics;
+    final active = current != AppFilter.all;
+
+    final label = switch (current) {
+      AppFilter.selectedOnly => 'Selected',
+      AppFilter.unselectedOnly => 'Unselected',
+      AppFilter.all => 'Filter',
+    };
+
+    return PopupMenuButton<AppFilter>(
+      initialValue: current,
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        _item(context, AppFilter.all, Icons.apps, 'All apps'),
+        _item(context, AppFilter.selectedOnly,
+            Icons.check_circle_outline, 'Selected only'),
+        _item(context, AppFilter.unselectedOnly,
+            Icons.radio_button_unchecked, 'Unselected only'),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: active
+              ? colors.primary.withValues(alpha: 0.16)
+              : colors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(
+            color: active ? colors.primary : semantics.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.filter_list_rounded,
+              size: 18,
+              color: active ? colors.primary : colors.onSurfaceVariant,
+            ),
+            const SizedBox(width: AppSpacing.xxs),
+            Text(
+              label,
+              style: context.text.labelLarge?.copyWith(
+                fontSize: 13,
+                color: active ? colors.primary : colors.onSurface,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  PopupMenuItem<AppFilter> _item(
+    BuildContext context,
+    AppFilter value,
+    IconData icon,
+    String text,
+  ) {
+    final selected = current == value;
+    final colors = context.colors;
+    return PopupMenuItem<AppFilter>(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon,
+              size: 18,
+              color: selected ? colors.primary : colors.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.xs),
+          Text(text),
+        ],
       ),
     );
   }
